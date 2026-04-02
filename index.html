@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário — Big Data, Analytics e IA | SESI SENAI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeecea;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --teal: #1D9E75;
+    --teal-dark: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-text: #085041;
+    --blue-light: #E6F1FB;
+    --blue-text: #0C447C;
+    --amber-light: #FAEEDA;
+    --amber-text: #633806;
+    --purple-light: #EEEDFE;
+    --purple-text: #3C3489;
+    --coral-light: #FAECE7;
+    --coral-text: #712B13;
+    --green-light: #EAF3DE;
+    --green-text: #27500A;
+    --green-border: #639922;
+    --red-light: #FCEBEB;
+    --red-text: #791F1F;
+    --red-border: #A32D2D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #323230;
+      --text: #f0ede8;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --teal-light: #04342C;
+      --teal-text: #9FE1CB;
+      --blue-light: #042C53;
+      --blue-text: #B5D4F4;
+      --amber-light: #412402;
+      --amber-text: #FAC775;
+      --purple-light: #26215C;
+      --purple-text: #CECBF6;
+      --coral-light: #4A1B0C;
+      --coral-text: #F5C4B3;
+      --green-light: #173404;
+      --green-text: #C0DD97;
+      --green-border: #3B6D11;
+      --red-light: #501313;
+      --red-text: #F7C1C1;
+      --red-border: #E24B4A;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .app-header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .app-title {
+    padding: 1rem 0;
+    margin-right: 2rem;
+  }
+
+  .app-title h1 { font-size: 15px; font-weight: 500; color: var(--text); }
+  .app-title p { font-size: 12px; color: var(--text2); }
+
+  .tabs { display: flex; gap: 0; }
+  .tab {
+    padding: 1.1rem 1.25rem;
+    font-size: 14px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    user-select: none;
+    transition: color .15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--teal); font-weight: 500; }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 2rem 1rem; }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .metric {
+    background: var(--bg2);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .metric-label { font-size: 12px; color: var(--text2); margin-bottom: 2px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--text); }
+
+  .section-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 1rem; }
+
+  .prog-bar { height: 3px; background: var(--border); border-radius: 3px; margin-bottom: 1rem; }
+  .prog-fill { height: 3px; background: var(--teal); border-radius: 3px; transition: width .3s; }
+
+  .q-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .q-num { font-size: 12px; color: var(--text2); }
+  .q-badge {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .b1 { background: var(--blue-light); color: var(--blue-text); }
+  .b2 { background: var(--teal-light); color: var(--teal-text); }
+  .b3 { background: var(--amber-light); color: var(--amber-text); }
+  .b4 { background: var(--purple-light); color: var(--purple-text); }
+  .b5 { background: var(--coral-light); color: var(--coral-text); }
+
+  .q-text { font-size: 15px; color: var(--text); line-height: 1.55; margin-bottom: 14px; }
+
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+
+  .opt {
+    text-align: left;
+    padding: 10px 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1.45;
+    transition: background .12s;
+    font-family: inherit;
+    width: 100%;
+  }
+  .opt:hover:not(:disabled) { background: var(--bg2); }
+  .opt.sel   { background: var(--teal-light); border-color: var(--teal); color: var(--teal-text); }
+  .opt.correct { background: var(--green-light); border-color: var(--green-border); color: var(--green-text); }
+  .opt.wrong   { background: var(--red-light); border-color: var(--red-border); color: var(--red-text); }
+  .opt:disabled { cursor: default; }
+
+  .feedback {
+    font-size: 13px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    line-height: 1.5;
+  }
+  .fb-ok  { background: var(--green-light); color: var(--green-text); }
+  .fb-err { background: var(--red-light); color: var(--red-text); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .12s;
+  }
+  .btn:hover { background: var(--bg2); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn-g { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-g:hover { background: var(--teal-dark); }
+  .btn-r { background: #E24B4A; color: #fff; border-color: #A32D2D; }
+  .btn-r:hover { background: #A32D2D; }
+
+  .grid-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 1.25rem;
+  }
+  .grid-cell {
+    width: 30px; height: 30px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    cursor: pointer;
+    transition: transform .1s;
+    border: 2px solid transparent;
+  }
+  .grid-cell:hover { transform: scale(1.1); }
+  .gc-unanswered { background: var(--bg3); color: var(--text2); }
+  .gc-correct    { background: #5DCAA5; color: #04342C; }
+  .gc-wrong      { background: #F09595; color: #501313; }
+  .gc-active     { border-color: var(--teal) !important; }
+
+  .name-wrap { margin-bottom: 1rem; }
+  .name-wrap label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 6px; }
+  .name-wrap input {
+    width: 100%;
+    padding: 9px 13px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .name-wrap input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(29,158,117,0.2); }
+  .name-wrap input.err { border-color: #E24B4A; }
+
+  .result-center { text-align: center; padding: 2rem 1rem 1rem; }
+  .result-score { font-size: 52px; font-weight: 500; color: var(--text); }
+  .result-pct { font-size: 16px; color: var(--text2); margin-top: 6px; }
+  .result-msg {
+    font-size: 14px; margin-top: 1rem;
+    padding: 1rem; background: var(--bg2);
+    border-radius: var(--radius-lg);
+  }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .bar-label { font-size: 12px; color: var(--text2); width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 10px; background: var(--bg2); border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 10px; border-radius: 5px; transition: width .4s; }
+  .bar-val { font-size: 12px; color: var(--text2); width: 38px; text-align: right; flex-shrink: 0; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 7px 10px; font-size: 12px; font-weight: 500; color: var(--text2); border-bottom: 0.5px solid var(--border); }
+  td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .badge-hi { background: var(--green-light); color: var(--green-text); }
+  .badge-md { background: var(--amber-light); color: var(--amber-text); }
+  .badge-lo { background: var(--red-light); color: var(--red-text); }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text2);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-title { font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .alert-info { background: var(--blue-light); color: var(--blue-text); }
+  .alert-warn { background: var(--amber-light); color: var(--amber-text); }
+  .alert-ok   { background: var(--green-light); color: var(--green-text); }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .setup-steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 14px; margin-bottom: 1.25rem;
+    align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--teal); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; flex-shrink: 0;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  code {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: var(--text);
+  }
+  .code-block {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--text);
+    margin: 8px 0;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 600px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .app-title { display: none; }
+    .container { padding: 1rem .75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">
+    <h1>Big Data, Analytics e IA</h1>
+    <p>SESI SENAI — ADS</p>
+  </div>
+  <nav class="tabs">
+    <div class="tab active" id="tab-quiz" onclick="switchTab('quiz')">Questionário</div>
+    <div class="tab" id="tab-dash" onclick="switchTab('dash')">Dashboard</div>
+    <div class="tab" id="tab-setup" onclick="switchTab('setup')">Configuração</div>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="pane-quiz"></div>
+  <div id="pane-dash" style="display:none"></div>
+  <div id="pane-setup" style="display:none"></div>
+</div>
+
+<script>
+const SHEET_KEY = 'COLE_SUA_WEBAPP_URL_AQUI';
+
+const QS = [
+  // Q1 - resposta A
+  {aula:1,text:"Qual característica do Big Data se refere à enorme quantidade de dados gerados e armazenados?",opts:["Volume","Velocidade","Variedade","Veracidade"],ans:0},
+  // Q2 - resposta C
+  {aula:1,text:"Qual tipo de Analytics utiliza modelos estatísticos para antecipar eventos futuros?",opts:["Analytics Descritivo","Analytics Diagnóstico","Analytics Preditivo","Analytics Prescritivo"],ans:2},
+  // Q3 - resposta B
+  {aula:2,text:"O Teorema CAP afirma que um sistema distribuído não pode garantir simultaneamente quais três propriedades?",opts:["Capacidade, Agilidade e Precisão","Consistência, Disponibilidade e Tolerância a Partições","Confiabilidade, Autenticidade e Performance","Criptografia, Auditoria e Persistência"],ans:1},
+  // Q4 - resposta D
+  {aula:1,text:"Qual das alternativas abaixo é um exemplo claro de dado NÃO estruturado?",opts:["Uma tabela de vendas em banco relacional","Um arquivo CSV com registros de clientes","Uma planilha Excel com dados financeiros","Um vídeo postado em rede social"],ans:3},
+  // Q5 - resposta B
+  {aula:2,text:"O que é um Data Warehouse?",opts:["Um servidor de e-mail corporativo","Um repositório centralizado de dados históricos otimizado para análises gerenciais","Um banco NoSQL para dados em tempo real","Um sistema de backup de arquivos"],ans:1},
+  // Q6 - resposta A
+  {aula:2,text:"Qual processo extrai dados de fontes diversas, transforma e carrega em um destino analítico?",opts:["ETL (Extract, Transform, Load)","MapReduce","HDFS Replication","Clustering"],ans:0},
+  // Q7 - resposta D
+  {aula:2,text:"A escalabilidade vertical (scale-up) consiste em:",opts:["Adicionar mais servidores ao cluster","Distribuir dados entre regiões geográficas","Replicar dados para alta disponibilidade","Aumentar recursos de um único servidor, como CPU e memória RAM"],ans:3},
+  // Q8 - resposta C
+  {aula:3,text:"No modelo MapReduce, a fase Reduce é responsável por:",opts:["Ler os dados brutos da fonte original","Distribuir as tarefas entre os nós do cluster","Agregar e consolidar os resultados parciais gerados pelo Map","Armazenar os resultados no HDFS"],ans:2},
+  // Q9 - resposta B
+  {aula:3,text:"O Apache Spark supera o Hadoop MapReduce em desempenho principalmente porque:",opts:["Usa linguagem de programação mais moderna","Processa dados em memória RAM, evitando escritas repetidas em disco","Possui mais componentes no ecossistema","Funciona somente em nuvem"],ans:1},
+  // Q10 - resposta D
+  {aula:3,text:"O componente YARN do ecossistema Hadoop é responsável por:",opts:["Armazenar os arquivos de forma distribuída","Executar as funções de Map e Reduce","Fornecer interface SQL para consulta de dados","Gerenciar e escalonar os recursos computacionais do cluster"],ans:3},
+  // Q11 - resposta A
+  {aula:3,text:"Qual é o sistema de arquivos distribuído nativo do ecossistema Hadoop?",opts:["HDFS (Hadoop Distributed File System)","NTFS","ext4","FAT32"],ans:0},
+  // Q12 - resposta C
+  {aula:4,text:"Qual tipo de gráfico é mais adequado para mostrar a distribuição de frequência de uma variável contínua?",opts:["Gráfico de linhas","Gráfico de pizza","Histograma","Scatter plot"],ans:2},
+  // Q13 - resposta D
+  {aula:4,text:"Qual biblioteca Python é construída sobre Matplotlib e oferece visualizações estatísticas mais elaboradas?",opts:["NumPy","Pandas","Plotly","Seaborn"],ans:3},
+  // Q14 - resposta B
+  {aula:4,text:"No pandas, qual método exibe as primeiras linhas de um DataFrame?",opts:["df.tail()","df.head()","df.info()","df.describe()"],ans:1},
+  // Q15 - resposta A
+  {aula:4,text:"Qual medida estatística representa a soma de todos os valores dividida pelo número de elementos?",opts:["Média aritmética","Mediana","Moda","Desvio padrão"],ans:0},
+  // Q16 - resposta C
+  {aula:4,text:"No contexto de análise de dados, o que é um outlier?",opts:["O valor mais frequente no conjunto","O valor exatamente igual à média","Um valor que se distancia significativamente dos demais","Um dado ainda não processado"],ans:2},
+  // Q17 - resposta B
+  {aula:5,text:"O aprendizado supervisionado em Machine Learning é caracterizado por:",opts:["Encontrar padrões sem nenhuma orientação","Treinar o modelo com dados rotulados (entrada + saída esperada)","Aprender por tentativa e erro com recompensas","Agrupar dados sem categorias predefinidas"],ans:1},
+  // Q18 - resposta D
+  {aula:5,text:"No aprendizado por reforço, o agente aprende a partir de:",opts:["Dados rotulados fornecidos por especialistas","Agrupamentos de dados similares","Regras lógicas predefinidas","Recompensas e punições ao interagir com o ambiente"],ans:3},
+  // Q19 - resposta C
+  {aula:5,text:"No contexto de Machine Learning, overfitting ocorre quando:",opts:["O modelo não aprende nem com os dados de treino","O modelo é treinado com dados insuficientes","O modelo aprende demais o treino e perde capacidade de generalizar","O modelo demora muito para processar novos dados"],ans:2},
+  // Q20 - resposta A
+  {aula:5,text:"Qual paradigma de IA é baseado em redes neurais artificiais inspiradas no funcionamento do cérebro humano?",opts:["Conexionista","Simbólico","Evolutivo","Estatístico"],ans:0},
+];
+
+function bclass(a){ return 'b'+Math.min(a,5); }
+
+let st = {
+  name:'', cur:0,
+  answered: Array(20).fill(false),
+  chosen:   Array(20).fill(null),
+  submitted: false,
+  sending: false,
+};
+
+function switchTab(t) {
+  ['quiz','dash','setup'].forEach(id => {
+    document.getElementById('tab-'+id).className = 'tab'+(t===id?' active':'');
+    document.getElementById('pane-'+id).style.display = t===id?'block':'none';
+  });
+  if(t==='dash') renderDash();
+  if(t==='setup') renderSetup();
+}
+
+function renderQuiz() {
+  const p = document.getElementById('pane-quiz');
+  if(st.submitted){ renderResult(p); return; }
+
+  const q = QS[st.cur];
+  const isAns = st.answered[st.cur];
+  const chosen = st.chosen[st.cur];
+  const pct = Math.round(((st.cur+1)/20)*100);
+  const totalAns = st.answered.filter(Boolean).length;
+
+  const nameHtml = st.cur===0 ? `
+    <div class="name-wrap">
+      <label>Seu nome completo *</label>
+      <input type="text" id="name-field" placeholder="Digite seu nome..." value="${escHtml(st.name)}"
+        oninput="st.name=this.value;this.classList.remove('err')">
+    </div>` : '';
+
+  const optsHtml = q.opts.map((o,i) => {
+    let cls = 'opt';
+    if(isAns){ if(i===q.ans) cls+=' correct'; else if(i===chosen) cls+=' wrong'; }
+    return `<button class="${cls}" onclick="choose(${i})" ${isAns?'disabled':''}>${String.fromCharCode(65+i)}) ${escHtml(o)}</button>`;
+  }).join('');
+
+  const fbHtml = isAns ? `<div class="feedback ${chosen===q.ans?'fb-ok':'fb-err'}">
+    ${chosen===q.ans ? 'Correto!' : 'Incorreto. Resposta certa: '+String.fromCharCode(65+q.ans)+') '+escHtml(q.opts[q.ans])}
+  </div>` : '';
+
+  const gridHtml = QS.map((_,i) => {
+    let cls = 'grid-cell ';
+    if(!st.answered[i]) cls+='gc-unanswered';
+    else cls += st.chosen[i]===QS[i].ans ? 'gc-correct' : 'gc-wrong';
+    if(i===st.cur) cls+=' gc-active';
+    return `<div class="${cls}" onclick="goTo(${i})" title="Questão ${i+1}">${i+1}</div>`;
+  }).join('');
+
+  const isLast = st.cur===19;
+  const nextBtn = isLast
+    ? `<button class="btn btn-g" onclick="submitQuiz()">Entregar questionário</button>`
+    : `<button class="btn btn-g" onclick="navQ(1)">Próxima →</button>`;
+
+  p.innerHTML = `
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:1rem;font-size:13px;color:var(--text2)">
+      <span>Questão ${st.cur+1} de 20</span>
+      <span>${totalAns} respondidas</span>
+    </div>
+    ${nameHtml}
+    <div class="card">
+      <div class="q-meta">
+        <span class="q-num">Q${st.cur+1}</span>
+        <span class="q-badge ${bclass(q.aula)}">Aula ${q.aula}</span>
+      </div>
+      <div class="q-text">${escHtml(q.text)}</div>
+      <div class="opts">${optsHtml}</div>
+      ${fbHtml}
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="navQ(-1)" ${st.cur===0?'disabled':''}>← Anterior</button>
+      ${nextBtn}
+    </div>
+    <div class="grid-nav">${gridHtml}</div>
+  `;
+}
+
+function choose(i) {
+  if(st.answered[st.cur]) return;
+  if(st.cur===0 && !st.name.trim()){
+    const f = document.getElementById('name-field');
+    if(f){ f.classList.add('err'); f.focus(); }
+    return;
+  }
+  st.answered[st.cur] = true;
+  st.chosen[st.cur] = i;
+  renderQuiz();
+}
+
+function navQ(d){ st.cur = Math.max(0,Math.min(19,st.cur+d)); renderQuiz(); }
+function goTo(i){ st.cur=i; renderQuiz(); }
+
+function submitQuiz(){
+  const unanswered = st.answered.filter(v=>!v).length;
+  if(unanswered>0 && !confirm(`Você tem ${unanswered} questão(ões) sem resposta. Entregar assim mesmo?`)) return;
+  if(!st.name.trim()){ alert('Informe seu nome antes de entregar.'); st.cur=0; renderQuiz(); return; }
+
+  const score = QS.reduce((acc,q,i)=> acc+(st.chosen[i]===q.ans?1:0), 0);
+  const respostasStr = st.chosen.map(c => c===null?'-':String.fromCharCode(65+c)).join(',');
+  const payload = {
+    acao: 'salvar',
+    nome: st.name.trim(),
+    data: new Date().toLocaleString('pt-BR'),
+    acertos: score,
+    total: 20,
+    percentual: Math.round(score/20*100),
+    respostas: respostasStr,
+  };
+
+  // Sempre salva local como backup
+  const saved = JSON.parse(localStorage.getItem('quiz_local')||'[]');
+  saved.push({...payload});
+  localStorage.setItem('quiz_local', JSON.stringify(saved));
+
+  const url = localStorage.getItem('quiz_webapp_url') || SHEET_KEY;
+  if(url && url !== 'COLE_SUA_WEBAPP_URL_AQUI'){
+    st.sending = true;
+    renderSending();
+    // GET com parâmetros na URL — único modo sem bloqueio de CORS no Apps Script
+    const params = new URLSearchParams(payload).toString();
+    fetch(url + '?' + params, {method:'GET', mode:'no-cors'})
+      .then(()=>{ st.submitted=true; st.sending=false; renderQuiz(); })
+      .catch(()=>{ st.submitted=true; st.sending=false; renderQuiz(); });
+  } else {
+    st.submitted = true;
+    renderQuiz();
+  }
+}
+
+function renderSending(){
+  const p = document.getElementById('pane-quiz');
+  p.innerHTML = `<div class="card" style="text-align:center;padding:2rem"><span class="spinner"></span> Enviando respostas…</div>`;
+}
+
+function renderResult(p){
+  const score = QS.reduce((acc,q,i)=> acc+(st.chosen[i]===q.ans?1:0), 0);
+  const pct = Math.round(score/20*100);
+  const msg = pct>=80?'Excelente! Domínio sólido do conteúdo das 5 aulas.':pct>=60?'Bom desempenho! Revise os tópicos onde errou.':'Continue estudando. Revise os slides das aulas com atenção.';
+
+  const revisaoHtml = QS.map((q,i)=>{
+    const ok = st.chosen[i]===q.ans;
+    if(ok) return '';
+    return `<div class="card" style="margin-bottom:8px">
+      <div class="q-meta">
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-badge ${bclass(q.aula)}">Aula ${q.aula}</span>
+        <span style="font-size:12px;color:var(--red-text)">✗ Incorreto</span>
+      </div>
+      <div style="font-size:13px;color:var(--text)">${escHtml(q.text)}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">
+        Sua resposta: ${st.chosen[i]!==null?String.fromCharCode(65+st.chosen[i])+') '+escHtml(q.opts[st.chosen[i]]):'Não respondida'}
+      </div>
+      <div style="font-size:12px;color:var(--green-text);margin-top:2px">
+        Correta: ${String.fromCharCode(65+q.ans)}) ${escHtml(q.opts[q.ans])}
+      </div>
+    </div>`;
+  }).join('');
+
+  p.innerHTML = `
+    <div class="result-center">
+      <div class="result-score">${score}/20</div>
+      <div class="result-pct">${pct}% de aproveitamento</div>
+      <div class="result-msg">${msg}</div>
+      <button class="btn btn-g" style="margin-top:1.5rem" onclick="resetQuiz()">Novo preenchimento</button>
+    </div>
+    ${score<20?`<div style="margin-top:1.5rem"><p style="font-size:14px;font-weight:500;margin-bottom:1rem;color:var(--text)">Questões para revisar</p>${revisaoHtml}</div>`:''}
+  `;
+}
+
+function resetQuiz(){
+  st = {name:'',cur:0,answered:Array(20).fill(false),chosen:Array(20).fill(null),submitted:false,sending:false};
+  renderQuiz();
+}
+
+let chartReg = {};
+function killChart(id){ if(chartReg[id]){ chartReg[id].destroy(); delete chartReg[id]; } }
+
+async function renderDash(){
+  const p = document.getElementById('pane-dash');
+  p.innerHTML = `<div class="card" style="text-align:center;padding:2rem"><span class="spinner"></span> Carregando respostas…</div>`;
+
+  let rows = [];
+  const url = localStorage.getItem('quiz_webapp_url') || SHEET_KEY;
+
+  if(url && url !== 'COLE_SUA_WEBAPP_URL_AQUI'){
+    try {
+      const r = await fetch(url + '?acao=listar');
+      const data = await r.json();
+      rows = data.rows || [];
+    } catch(e){
+      // fallback para dados locais se Sheets não responder
+      rows = JSON.parse(localStorage.getItem('quiz_local')||'[]');
+    }
+  } else {
+    rows = JSON.parse(localStorage.getItem('quiz_local')||'[]');
+  }
+
+  if(rows.length===0){
+    p.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Nenhuma resposta ainda</div>
+        <p>Quando alunos finalizarem o questionário, os dados aparecerão aqui.</p>
+        <p style="margin-top:8px;font-size:12px">Dica: configure a integração com Google Sheets na aba <strong>Configuração</strong>.</p>
+      </div>`;
+    return;
+  }
+
+  const n = rows.length;
+  const scores = rows.map(r=>Number(r.acertos)||0);
+  const avg = (scores.reduce((a,b)=>a+b,0)/n).toFixed(1);
+  const avgPct = Math.round(Number(avg)/20*100);
+  const above60 = scores.filter(s=>s/20>=0.6).length;
+  const above80 = scores.filter(s=>s/20>=0.8).length;
+
+  const qStats = QS.map((q,qi)=>{
+    let correct=0, answered=0;
+    rows.forEach(r=>{
+      const resps = (r.respostas||'').split(',');
+      const c = resps[qi];
+      if(c && c!=='-'){ answered++; if(c===String.fromCharCode(65+q.ans)) correct++; }
+    });
+    return {text:q.text, aula:q.aula, correct, answered, pct: answered>0?Math.round(correct/answered*100):0};
+  });
+
+  const aulaStats = [1,2,3,4,5].map(a=>{
+    const qs = QS.map((q,i)=>({...q,i})).filter(q=>q.aula===a);
+    let cor=0, tot=0;
+    qs.forEach(q=>{ cor+=qStats[q.i].correct; tot+=qStats[q.i].answered; });
+    return {aula:a, pct: tot>0?Math.round(cor/tot*100):0};
+  });
+
+  const sorted = [...rows].sort((a,b)=>Number(b.acertos)-Number(a.acertos));
+  const hardest = [...qStats].filter(q=>q.answered>0).sort((a,b)=>a.pct-b.pct).slice(0,5);
+  const easiest = [...qStats].filter(q=>q.answered>0).sort((a,b)=>b.pct-a.pct).slice(0,5);
+
+  p.innerHTML = `
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Alunos</div><div class="metric-value">${n}</div></div>
+      <div class="metric"><div class="metric-label">Média</div><div class="metric-value">${avg}/20</div></div>
+      <div class="metric"><div class="metric-label">Aproveitamento</div><div class="metric-value">${avgPct}%</div></div>
+      <div class="metric"><div class="metric-label">Acima de 80%</div><div class="metric-value">${above80}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Desempenho por aula</div>
+      <div style="position:relative;height:220px"><canvas id="ch-aula"></canvas></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem">
+      <div class="card">
+        <div class="section-title" style="font-size:14px">Questões mais difíceis</div>
+        ${hardest.map((q,i)=>{
+          const idx = QS.findIndex(x=>x.text===q.text)+1;
+          return `<div class="bar-row">
+            <span class="bar-label">Q${idx} — ${escHtml(q.text.substring(0,30))}…</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${q.pct}%;background:#F09595"></div></div>
+            <span class="bar-val">${q.pct}%</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:14px">Questões mais fáceis</div>
+        ${easiest.map((q,i)=>{
+          const idx = QS.findIndex(x=>x.text===q.text)+1;
+          return `<div class="bar-row">
+            <span class="bar-label">Q${idx} — ${escHtml(q.text.substring(0,30))}…</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${q.pct}%;background:#5DCAA5"></div></div>
+            <span class="bar-val">${q.pct}%</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">% de acertos por questão</div>
+      <div style="position:relative;height:${Math.max(220, QS.length*28)}px"><canvas id="ch-q"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="section-title" style="margin:0">Respostas individuais</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="renderDash()">↻ Atualizar</button>
+          <button class="btn btn-r" onclick="clearLocal()">Limpar dados locais</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Nome</th><th>Enviado em</th><th>Acertos</th><th>Nota</th><th>Status</th></tr></thead>
+          <tbody>
+            ${sorted.map((r,i)=>{
+              const sc = Number(r.acertos)||0;
+              const pp = Math.round(sc/20*100);
+              const cls = pp>=80?'badge-hi':pp>=60?'badge-md':'badge-lo';
+              return `<tr>
+                <td style="color:var(--text2)">${i+1}</td>
+                <td>${escHtml(r.nome||'')}</td>
+                <td style="color:var(--text2);font-size:12px">${r.data||''}</td>
+                <td>${sc}/20</td>
+                <td><span class="badge ${cls}">${pp}%</span></td>
+                <td style="font-size:13px;color:${pp>=60?'var(--green-text)':'var(--red-text)'}">${pp>=60?'Aprovado':'Revisar'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  killChart('ch-aula');
+  chartReg['ch-aula'] = new Chart(document.getElementById('ch-aula'),{
+    type:'bar',
+    data:{
+      labels:aulaStats.map(a=>'Aula '+a.aula),
+      datasets:[{
+        data:aulaStats.map(a=>a.pct),
+        backgroundColor:['#85B7EB','#5DCAA5','#EF9F27','#AFA9EC','#F0997B'],
+        borderRadius:4, borderSkipped:false,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'% de acertos'}}},
+      scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.08)'}},x:{grid:{display:false}}}
+    }
+  });
+
+  killChart('ch-q');
+  const qPcts = qStats.map(q=>q.pct);
+  const qColors = qPcts.map(p=>p>=80?'#5DCAA5':p>=60?'#EF9F27':'#F09595');
+  chartReg['ch-q'] = new Chart(document.getElementById('ch-q'),{
+    type:'bar',
+    data:{
+      labels:QS.map((_,i)=>'Q'+(i+1)),
+      datasets:[{data:qPcts,backgroundColor:qColors,borderRadius:3,borderSkipped:false}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'% de acertos'}}},
+      scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.08)'}},y:{grid:{display:false},ticks:{font:{size:11}}}}
+    }
+  });
+}
+
+function clearLocal(){
+  if(!confirm('Apagar dados locais? Respostas já enviadas ao Google Sheets não são afetadas.')) return;
+  localStorage.removeItem('quiz_local');
+  renderDash();
+}
+
+function renderSetup(){
+  const p = document.getElementById('pane-setup');
+  const saved = localStorage.getItem('quiz_webapp_url')||'';
+  const isOk = saved && saved!=='COLE_SUA_WEBAPP_URL_AQUI';
+
+  const gasCode = `function doGet(e) {
+  const params = e.parameter;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Respostas');
+
+  // Salvar nova resposta
+  if(params.acao === 'salvar') {
+    if(!sheet){
+      sheet = ss.insertSheet('Respostas');
+      sheet.appendRow(['Nome','Data','Acertos','Total','Percentual','Respostas']);
+    }
+    sheet.appendRow([
+      params.nome, params.data, params.acertos,
+      params.total, params.percentual, params.respostas
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ok:true}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Listar todas as respostas
+  if(!sheet) {
+    return ContentService
+      .createTextOutput(JSON.stringify({rows:[]}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const dados = sheet.getDataRange().getValues();
+  const headers = dados[0];
+  const rows = dados.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[String(h).toLowerCase()] = r[i]);
+    return obj;
+  });
+  return ContentService
+    .createTextOutput(JSON.stringify({rows: rows}))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+  p.innerHTML = `
+    ${isOk ? '<div class="alert alert-ok">Google Sheets conectado. As respostas serão enviadas automaticamente.</div>' : '<div class="alert alert-warn">Configure o Google Sheets para centralizar as respostas dos alunos. Sem isso, os dados ficam apenas localmente em cada navegador.</div>'}
+
+    <div class="card">
+      <div class="section-title">Conectar ao Google Sheets</div>
+      <div class="setup-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Crie uma planilha no Google Sheets</div>
+            <div class="step-desc">Acesse <a href="https://sheets.google.com" target="_blank">sheets.google.com</a> e crie uma planilha em branco. Pode deixar sem título por enquanto.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Abra o editor de Apps Script</div>
+            <div class="step-desc">No menu da planilha, clique em <strong>Extensões → Apps Script</strong>. Uma nova aba será aberta com o editor de código.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Cole o código abaixo</div>
+            <div class="step-desc">Apague todo o conteúdo do editor e cole o código a seguir:</div>
+            <div class="code-block">${escHtml(gasCode)}</div>
+            <button class="btn" style="margin-top:6px" onclick="copyCode()">Copiar código</button>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Publique como Web App</div>
+            <div class="step-desc">Clique em <strong>Implantar → Nova implantação</strong>. Selecione tipo <strong>App da Web</strong>. Em "Quem tem acesso" escolha <strong>Qualquer pessoa</strong>. Clique em <strong>Implantar</strong> e copie a URL gerada.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Cole a URL aqui</div>
+            <div class="step-desc">A URL deve começar com <code>https://script.google.com/macros/s/...</code></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input type="text" id="url-field" placeholder="https://script.google.com/macros/s/..." value="${escHtml(saved)}"
+                style="flex:1;padding:8px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit">
+              <button class="btn btn-g" onclick="saveUrl()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Hospedar no GitHub Pages</div>
+      <div class="setup-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Crie uma conta no GitHub</div>
+            <div class="step-desc">Acesse <a href="https://github.com" target="_blank">github.com</a> e crie uma conta gratuita, se ainda não tiver.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Crie um repositório novo</div>
+            <div class="step-desc">Clique no botão <strong>+</strong> → <strong>New repository</strong>. Dê um nome como <code>quiz-bigdata</code>. Marque como <strong>Public</strong> e clique em <strong>Create repository</strong>.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Faça upload do arquivo HTML</div>
+            <div class="step-desc">Dentro do repositório criado, clique em <strong>Add file → Upload files</strong>. Arraste o arquivo <code>quiz_bigdata.html</code> e clique em <strong>Commit changes</strong>. Importante: renomeie o arquivo para <code>index.html</code> antes do upload.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Ative o GitHub Pages</div>
+            <div class="step-desc">Vá em <strong>Settings → Pages</strong>. Em "Source" selecione <strong>Deploy from a branch</strong>, escolha a branch <strong>main</strong> e clique em <strong>Save</strong>. Em alguns minutos o link estará disponível no formato: <code>https://seu-usuario.github.io/quiz-bigdata</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveUrl(){
+  const url = document.getElementById('url-field').value.trim();
+  if(!url){ alert('Cole a URL do Web App primeiro.'); return; }
+  localStorage.setItem('quiz_webapp_url', url);
+  alert('URL salva com sucesso! As respostas agora serão enviadas ao Google Sheets.');
+  renderSetup();
+}
+
+function copyCode(){
+  const gasCode = `function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Respostas');
+  if(!sheet){
+    sheet = ss.insertSheet('Respostas');
+    sheet.appendRow(['Nome','Data','Acertos','Total','Percentual','Respostas']);
+  }
+  sheet.appendRow([data.nome,data.data,data.acertos,data.total,data.percentual,data.respostas]);
+  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Respostas');
+  if(!sheet) return ContentService.createTextOutput(JSON.stringify({rows:[]})).setMimeType(ContentService.MimeType.JSON);
+  const rows = sheet.getDataRange().getValues();
+  const headers = rows[0];
+  const data = rows.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h,i) => obj[h.toLowerCase()] = r[i]);
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify({rows:data})).setMimeType(ContentService.MimeType.JSON);
+}`;
+  navigator.clipboard.writeText(gasCode).then(()=>alert('Código copiado!')).catch(()=>alert('Selecione e copie o código manualmente.'));
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
